@@ -1,0 +1,409 @@
+@import "tailwindcss";
+
+
+/* ===== Base ===== */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body, #root {
+  width: 100%;
+  min-height: 100%;
+}
+
+body {
+  font-family: "Segoe UI", system-ui, sans-serif;
+  color: #fff;
+  background: #0b1410;
+  overflow-x: hidden;
+}
+
+/* ===== Contenedor principal ===== */
+.app {
+  position: relative;
+  min-height: 100vh;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+/* Capa oscura sobre la imagen para que se lea el texto */
+.app::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: linear-gradient(rgba(0,0,0,.55), rgba(0,0,0,.8));
+  pointer-events: none;
+  z-index: 0;
+}
+.app > * { position: relative; z-index: 1; }
+
+/* ===== Botones ===== */
+button {
+  font: inherit;
+  font-weight: 600;
+  color: #fff;
+  cursor: pointer;
+  border: none;
+  border-radius: 999px;
+  padding: 10px 18px;
+  background: #16a34a;
+  transition: transform .15s, background .15s;
+}
+button:hover { background: #15803d; transform: translateY(-1px); }
+
+/* ===== Header (primer hijo de .app) ===== */
+.app > :first-child {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 12px 24px;
+  background: rgba(10, 20, 15, .75);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 16px;
+}
+.app > :first-child > * { display: flex; align-items: center; gap: 12px; }
+.app > :first-child img { width: 40px; height: 40px; }
+.app > :first-child h1 { font-size: 1.5rem; }
+
+/* ===== Bienvenida (segundo hijo de .app) ===== */
+.app > :nth-child(2) {
+  text-align: center;
+  padding: 40px 16px 8px;
+}
+.app > :nth-child(2) h1,
+.app > :nth-child(2) h2 {
+  font-size: clamp(1.8rem, 4vw, 3rem);
+  text-shadow: 0 2px 12px rgba(0,0,0,.7);
+  margin-bottom: 8px;
+}
+.app > :nth-child(2) p { font-size: 1.1rem; opacity: .85; }
+
+/* ===== Grid de categorías ===== */
+.categories-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 24px;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+/* Tarjeta de cada país */
+.categories-grid > * {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.127);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 16px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.095);
+}
+.categories-grid > * h2,
+.categories-grid > * h3 { font-size: 1.3rem; }
+.categories-grid img { width: 48px; height: 32px; object-fit: cover; border-radius: 4px; }
+
+/* Lista de equipos */
+.categories-grid ul { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+
+.categories-grid li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  background: rgba(255,255,255,.07);
+  border-radius: 10px;
+}
+/* Nombre arriba, ciudad abajo */
+.categories-grid li > :first-child { display: flex; flex-direction: column; }
+.categories-grid li > :first-child > :nth-child(2) { font-size: .85rem; opacity: .7; }
+
+/* Botones ✏️ 🗑️ */
+.categories-grid li > :last-child { display: flex; gap: 6px; }
+.categories-grid li button {
+  padding: 6px 9px;
+  border-radius: 8px;
+  background: rgba(255,255,255,.12);
+}
+.categories-grid li button:hover { background: rgba(255,255,255,.25); }
+
+/* ===== Mensaje flotante (toast) ===== */
+.app > .toast {
+  position: fixed;
+  top: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1000;
+  padding: 14px 22px;
+  border-radius: 12px;
+  font-weight: 600;
+  color: #fff;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .5);
+  animation: toast-in .4s ease-out;
+}
+
+/* Verde para agregar / editar */
+.toast-exito {
+   background: #047857;
+  border: 1px solid #10b981;
+}
+
+/* Rojo para eliminar */
+.toast-borrado {
+  background: #dc2626;
+  border: 1px solid #ef4444;
+}
+
+@keyframes toast-in {
+  from { opacity: 0; transform: translate(-50%, -20px); }
+  to   { opacity: 1; transform: translate(-50%, 0); }
+}
+
+
+/* ===== Encabezado de cada tarjeta de liga ===== */
+.category-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.category-flag { font-size: 1.6rem; }
+.team-count {
+  margin-left: auto;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .1);
+  font-size: .8rem;
+  opacity: .8;
+}
+
+/* ===== Equipos clicables en las tarjetas ===== */
+.team-info { flex: 1; min-width: 0; }
+
+.team-link {
+  cursor: pointer;
+  transition: background .15s, transform .15s;
+}
+.team-link:hover {
+  background: rgba(255, 255, 255, .14);
+  transform: translateX(3px);
+}
+.team-arrow { font-size: 1.4rem; opacity: .6; }
+
+/* ===== Página de información del equipo (recuadro principal) ===== */
+.app > .detalle {
+  width: 100%;
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 24px;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  background: rgba(10, 20, 15, .85);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, .12);
+  border-radius: 20px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, .5);
+}
+
+/* Encabezado: nombre del equipo destacado */
+.detalle-header {
+  text-align: center;
+  padding: 28px 20px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(22, 163, 74, .35), rgba(10, 20, 15, .3));
+  border: 1px solid rgba(34, 197, 94, .3);
+}
+.detalle-liga {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, .35);
+  font-size: .85rem;
+}
+.app > .detalle .detalle-header h2 {
+  font-size: 2.2rem;
+  margin: 12px 0 6px;
+}
+.detalle-ciudad { opacity: .85; }
+
+/* Cada sección (Presidente, Leyendas, Títulos) en su propia tarjeta */
+.detalle-bloque {
+  padding: 16px 18px;
+  background: rgba(255, 255, 255, .05);
+  border: 1px solid rgba(255, 255, 255, .08);
+  border-left: 4px solid #22c55e;
+  border-radius: 12px;
+}
+.detalle-bloque h3 {
+  font-size: .95rem;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  opacity: .85;
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, .1);
+}
+.detalle-bloque p { font-size: 1.05rem; }
+
+/* Botones */
+.detalle-acciones {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, .1);
+}
+.btn-volver { align-self: flex-start; background: rgba(255, 255, 255, .12); }
+.btn-volver:hover { background: rgba(255, 255, 255, .22); }
+.btn-eliminar { background: #dc2626; }
+.btn-eliminar:hover { background: #b91c1c; }
+
+/* Etiquetas de leyendas y títulos */
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .1);
+  font-size: .85rem;
+}
+.chip-titulo {
+  background: rgba(234, 179, 8, .15);
+  border: 1px solid rgba(234, 179, 8, .4);
+}
+
+.sin-info { opacity: .6; font-style: italic; }
+
+/* ===== Portada con bandera en las tarjetas del inicio ===== */
+.category-banner {
+  margin: 0;                      /* deja un marco alrededor de la bandera */
+  height: 180;
+  border-radius: 20px;            /* esquinas redondeadas por los 4 lados */
+  overflow: hidden;
+  position: relative;
+  border: 1px solid rgba(255, 255, 255, .15);
+}
+
+.categories-grid .category-banner img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 0;
+  transition: transform .3s;
+}
+
+/* Sombra suave abajo para que la imagen se funda con la tarjeta */
+.category-banner::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(transparent 55%, rgba(10, 20, 15, .85));
+}
+
+/* Zoom suave a la bandera al pasar el mouse por la tarjeta */
+.category-card:hover .category-banner img { transform: scale(1.05); }
+
+/* Línea divisoria entre el nombre del país y los equipos */
+.category-header {
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, .12);
+}
+
+/* ===== Buscador del header ===== */
+.buscador {
+  width: 240px;
+  padding: 10px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, .2);
+  background: rgba(255, 255, 255, .08);
+  color: #fff;
+  font: inherit;
+  outline: none;
+  transition: border-color .15s, background .15s, width .2s;
+}
+.buscador::placeholder { color: rgba(255, 255, 255, .6); }
+.buscador:focus {
+  border-color: #22c55e;
+  background: rgba(255, 255, 255, .12);
+  width: 280px;
+}
+
+/* ===== Tarjetas compactas al buscar ===== */
+.categories-grid.busqueda-activa {
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(min(100%, 280px), 340px)
+  );
+  justify-content: center;
+  align-items: start;
+  align-content: start;
+  gap: 24px;
+}
+
+.categories-grid.busqueda-activa > .category-card {
+  width: 100%;
+  max-width: 340px;
+  justify-self: center;
+}
+
+/* Reducir el tamaño de la bandera durante la búsqueda */
+.categories-grid.busqueda-activa .category-banner {
+  height: 120px;
+}
+
+
+/* ===== Contadores del encabezado ===== */
+.header-stats {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 8px 20px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 14px;
+}
+
+.stat-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 55px;
+}
+
+.stat-number {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: #4ade80;
+}
+
+.stat-label {
+  font-size: 0.75rem;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.stat-divider {
+  width: 1px;
+  height: 32px;
+  background: rgba(255, 255, 255, 0.2);
+}
+
+/* Adaptación para pantallas pequeñas */
+@media (max-width: 850px) {
+  .header-stats {
+    order: 3;
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+/* Tamaño del nombre de la página */
+.brand-name {
+  font-size: 2rem;
+  font-weight: 800;
+}
