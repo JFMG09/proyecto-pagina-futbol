@@ -1,9 +1,14 @@
 
 import React from "react";
 import { useNavigate, useLocation } from "react-router-dom";
+import logo from "../assets/logo-world-football.webp";
+
 
 export default function Header({
   onHome,
+  onAgregarEquipo,
+  onCerrarSesion,
+  sesionIniciada,
   busqueda,
   onBuscar,
   totalPaises,
@@ -21,11 +26,15 @@ export default function Header({
   return (
     <header className="header">
       <div className="header-brand">
-        <div className="logo">
-          <div className="logo" style={{ fontSize: 32 }}>⚽</div>
-        </div>
+      <div className="logo">
+        <img
+          src={logo}
+          alt="Logo World Football"
+          className="brand-icon"
+        />
+      </div>
 
-        <span className="brand-name">Mi Liga Fútbol</span>
+        <span className="brand-name">Zona Fútbol</span>
       </div>
 
       {/* Contadores generales */}
@@ -54,7 +63,7 @@ export default function Header({
 
         <button
           className="btn btn-primary"
-          onClick={() => navigate("/agregar")}
+          onClick={onAgregarEquipo}
         >
           Agregar Equipo
         </button>
@@ -65,7 +74,24 @@ export default function Header({
         >
           Inicio
         </button>
-      </div>
-    </header>
-  );
-}
+
+      {sesionIniciada ? (
+        <button
+          className="btn btn-secondary"
+          onClick={onCerrarSesion}
+        >
+          Cerrar Sesión
+        </button>
+      ) : (
+        <button
+          className="btn btn-secondary"
+          onClick={() => navigate("/iniciar-sesion")}
+        >
+          Iniciar Sesión
+        </button>
+      )}
+
+            </div>
+          </header>
+        );
+      }

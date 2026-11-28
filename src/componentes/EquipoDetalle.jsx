@@ -1,6 +1,7 @@
 import React from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { categories } from "../data/initialData";
+import Escudo from "./Escudo";
 
 // Busca el equipo por id en todas las ligas
 const buscarEquipo = (teamsByCategory, id) => {
@@ -42,6 +43,12 @@ export default function EquipoDetalle({ teamsByCategory, onDelete }) {
         <span className="detalle-liga">
           {liga?.flag} {liga?.label}
         </span>
+        <Escudo
+          key={team.escudo}
+          src={team.escudo}
+          nombre={team.name}
+          className="escudo-grande"
+        />
         <h2>{team.name}</h2>
         <p className="detalle-ciudad">📍 {team.city || "Sin ciudad"}</p>
       </div>

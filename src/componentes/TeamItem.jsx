@@ -1,10 +1,10 @@
 import React from "react";
-import { useNavigate } from "react-router-dom";
+import Escudo from "./Escudo";
 
-export default function TeamItem({ team }) {
-  const navigate = useNavigate();
-
-  const abrir = () => navigate(`/equipo/${team.id}`);
+export default function TeamItem({ team, onRequireLogin }) {
+  const abrir = () => {
+    onRequireLogin(`/equipo/${team.id}`);
+  };
 
   return (
     <li
@@ -13,12 +13,17 @@ export default function TeamItem({ team }) {
       onKeyDown={(e) => e.key === "Enter" && abrir()}
       role="button"
       tabIndex={0}
-      title="Ver información del equipo"
+      title="Inicia sesión para ver la información del equipo"
     >
       <div className="team-info">
-        <span className="team-name">{team.name}</span>
-        <span className="team-city">{team.city}</span>
+        <Escudo key={team.escudo} src={team.escudo} nombre={team.name} />
+
+        <div className="team-texts">
+          <span className="team-name">{team.name}</span>
+          <span className="team-city">{team.city}</span>
+        </div>
       </div>
+
       <span className="team-arrow">›</span>
     </li>
   );

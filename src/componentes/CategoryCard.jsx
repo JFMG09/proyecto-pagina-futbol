@@ -1,12 +1,21 @@
 import React from "react";
 import TeamItem from "./TeamItem";
 
-export default function CategoryCard({ category, teams }) {
-  return (
+export default function CategoryCard({
+  category,
+  teams,
+  onRequireLogin
+}) {
+    return (
     <div className="category-card">
       {/* ===== Portada con la bandera ===== */}
       <div className="category-banner">
-        <img src={category.img} alt={`Bandera de ${category.label}`} />
+        <img
+          src={category.img}
+          alt={`Bandera de ${category.label}`}
+          loading="lazy"
+          decoding="async"
+        />
       </div>
 
       {/* ===== Nombre del país + cantidad de equipos ===== */}
@@ -23,7 +32,11 @@ export default function CategoryCard({ category, teams }) {
           <li className="empty-msg">No hay equipos registrados</li>
         )}
         {teams.map((team) => (
-          <TeamItem key={team.id} team={team} />
+<TeamItem
+  key={team.id}
+  team={team}
+  onRequireLogin={onRequireLogin}
+/>
         ))}
       </ul>
     </div>

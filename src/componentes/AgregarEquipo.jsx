@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { categories } from "../data/initialData";
+import Escudo from "./Escudo";
 
 const cardStyle = {
   width: "100%",
@@ -56,6 +57,7 @@ export default function AgregarEquipo({ onSave, equipo }) {
   const [name, setName] = useState(equipo?.name ?? "");
   const [category, setCategory] = useState(equipo?.category ?? categories[0].key);
   const [city, setCity] = useState(equipo?.city ?? "");
+  const [escudo, setEscudo] = useState(equipo?.escudo ?? "");
 
   // Información del club
   const [presidente, setPresidente] = useState(equipo?.presidente ?? "");
@@ -70,6 +72,7 @@ export default function AgregarEquipo({ onSave, equipo }) {
       name: name.trim(),
       category,
       city: city.trim(),
+      escudo: escudo.trim(),
       presidente: presidente.trim(),
       leyendas: aLista(leyendas),
       titulos: aLista(titulos),
@@ -122,6 +125,21 @@ export default function AgregarEquipo({ onSave, equipo }) {
             value={city}
             onChange={(e) => setCity(e.target.value)}
           />
+        </label>
+
+        <label style={labelStyle}>
+          Escudo del club
+          <span style={ayudaStyle}>Pega el enlace (URL) de la imagen del escudo</span>
+          <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+            <Escudo key={escudo} src={escudo.trim()} nombre={name || "equipo"} />
+            <input
+              style={inputStyle}
+              type="url"
+              placeholder="https://..."
+              value={escudo}
+              onChange={(e) => setEscudo(e.target.value)}
+            />
+          </div>
         </label>
 
         {/* ===== Información del club ===== */}
