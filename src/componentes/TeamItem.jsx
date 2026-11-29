@@ -1,9 +1,13 @@
 import React from "react";
+import { useLocation } from "react-router-dom";
 import Escudo from "./Escudo";
 
 export default function TeamItem({ team, onRequireLogin }) {
+  const location = useLocation();
+
+  // Se guarda desde qué página se abrió para que "Volver" regrese ahí
   const abrir = () => {
-    onRequireLogin(`/equipo/${team.id}`);
+    onRequireLogin(`/equipo/${team.id}`, { desde: location.pathname });
   };
 
   return (

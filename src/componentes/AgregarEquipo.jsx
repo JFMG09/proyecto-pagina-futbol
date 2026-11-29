@@ -35,7 +35,17 @@ const labelStyle = {
   fontWeight: 600,
 };
 
-const ayudaStyle = { fontSize: ".8rem", fontWeight: 400, opacity: .65 };
+const colorStyle = {
+  width: 44,
+  height: 32,
+  padding: 2,
+  border: "1px solid rgba(255,255,255,.2)",
+  borderRadius: 8,
+  background: "transparent",
+  cursor: "pointer",
+};
+
+const ayudaStyle ={ fontSize: ".8rem", fontWeight: 400, opacity: .65 };
 
 const seccionStyle = {
   fontSize: "1.2rem",
@@ -58,6 +68,8 @@ export default function AgregarEquipo({ onSave, equipo }) {
   const [category, setCategory] = useState(equipo?.category ?? categories[0].key);
   const [city, setCity] = useState(equipo?.city ?? "");
   const [escudo, setEscudo] = useState(equipo?.escudo ?? "");
+  const [color1, setColor1] = useState(equipo?.colores?.[0] ?? "#16a34a");
+  const [color2, setColor2] = useState(equipo?.colores?.[1] ?? "#22c55e");
 
   // Información del club
   const [presidente, setPresidente] = useState(equipo?.presidente ?? "");
@@ -73,6 +85,7 @@ export default function AgregarEquipo({ onSave, equipo }) {
       category,
       city: city.trim(),
       escudo: escudo.trim(),
+      colores: [color1, color2],
       presidente: presidente.trim(),
       leyendas: aLista(leyendas),
       titulos: aLista(titulos),
@@ -111,7 +124,7 @@ export default function AgregarEquipo({ onSave, equipo }) {
           >
             {categories.map((c) => (
               <option key={c.key} value={c.key} style={{ color: "#000" }}>
-                {c.flag} {c.label}
+                {c.label}
               </option>
             ))}
           </select>
@@ -141,6 +154,31 @@ export default function AgregarEquipo({ onSave, equipo }) {
             />
           </div>
         </label>
+
+        <div style={labelStyle}>
+          Colores del club
+          <span style={ayudaStyle}>Se usan para el fondo de la página del equipo</span>
+          <div style={{ display: "flex", gap: 16 }}>
+            <label style={{ display: "flex", alignItems: "center", gap: 8, fontWeight: 400 }}>
+              <input
+                type="color"
+                value={color1}
+                onChange={(e) => setColor1(e.target.value)}
+                style={colorStyle}
+              />
+              Secundario
+            </label>
+            <label style={{ display: "flex", alignItems: "center", gap: 8, fontWeight: 400 }}>
+              <input
+                type="color"
+                value={color2}
+                onChange={(e) => setColor2(e.target.value)}
+                style={colorStyle}
+              />
+              Principal
+            </label>
+          </div>
+        </div>
 
         {/* ===== Información del club ===== */}
         <h3 style={seccionStyle}>🏟️ Información del club</h3>

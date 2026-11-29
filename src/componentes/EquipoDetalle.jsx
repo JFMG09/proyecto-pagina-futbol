@@ -1,7 +1,10 @@
 import React from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate, useLocation } from "react-router-dom";
 import { categories } from "../data/initialData";
 import Escudo from "./Escudo";
+
+const COLOR_POR_DEFECTO = "#16a34a";
+const COLOR_POR_DEFECTO_2 = "#22c55e";
 
 // Busca el equipo por id en todas las ligas
 const buscarEquipo = (teamsByCategory, id) => {
@@ -15,6 +18,7 @@ const buscarEquipo = (teamsByCategory, id) => {
 export default function EquipoDetalle({ teamsByCategory, onDelete }) {
   const { id } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
   const encontrado = buscarEquipo(teamsByCategory, id);
 
   if (!encontrado) {
@@ -33,22 +37,30 @@ export default function EquipoDetalle({ teamsByCategory, onDelete }) {
   const leyendas = team.leyendas ?? [];
   const titulos = team.titulos ?? [];
 
+  // Colores del club (si no tiene, se usa el verde de siempre)
+  const [color1, color2] = team.colores ?? [COLOR_POR_DEFECTO, COLOR_POR_DEFECTO_2];
+  const coloresClub = { "--c1": color1, "--c2": color2 };
+
+  // "Volver" regresa a la página desde la que se abrió el equipo
+  // (portada o página del país); si no se sabe, a la página de su país
+  const volverA = location.state?.desde ?? (liga ? `/liga/${liga.slug}` : "/");
+
   return (
-    <section className="detalle">
-      <button className="btn-volver" onClick={() => navigate("/")}>
+    <section className="detalle" style={coloresClub}>
+      <button className="btn-volver" onClick={() => navigate(volverA)}>
         ⬅ Volver
       </button>
 
       <div className="detalle-header">
-        <span className="detalle-liga">
-          {liga?.flag} {liga?.label}
-        </span>
-        <Escudo
-          key={team.escudo}
-          src={team.escudo}
-          nombre={team.name}
-          className="escudo-grande"
-        />
+        <span className="detalle-liga">{liga?.label}</span>
+        <div className="escudo-halo">
+          <Escudo
+            key={team.escudo}
+            src={team.escudo}
+            nombre={team.name}
+            className="escudo-grande"
+          />
+        </div>
         <h2>{team.name}</h2>
         <p className="detalle-ciudad">📍 {team.city || "Sin ciudad"}</p>
       </div>

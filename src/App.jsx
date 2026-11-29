@@ -1,5 +1,5 @@
 
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, lazy, Suspense } from "react";
 import {
   Routes,
   Route,
@@ -11,15 +11,22 @@ import {
 import Header from "./componentes/Header";
 import Welcome from "./componentes/Welcome";
 import CategoryCard from "./componentes/CategoryCard";
-import AgregarEquipo from "./componentes/AgregarEquipo";
-import EquipoDetalle from "./componentes/EquipoDetalle";
-import EditarEquipo from "./componentes/EditarEquipo";
-import IniciarSesion from "./componentes/IniciarSesion";
+
+// Estas páginas se descargan solo cuando se visitan (la portada carga más rápido)
+const AgregarEquipo = lazy(() => import("./componentes/AgregarEquipo"));
+const EquipoDetalle = lazy(() => import("./componentes/EquipoDetalle"));
+const EditarEquipo = lazy(() => import("./componentes/EditarEquipo"));
+const IniciarSesion = lazy(() => import("./componentes/IniciarSesion"));
+const LigaDetalle = lazy(() => import("./componentes/LigaDetalle"));
 
 import { initialData, categories } from "./data/initialData";
 
 import "./index.css";
 import fondo from "./assets/fondo.webp";
+import fondoMovil from "./assets/fondo-movil.webp";
+
+// Equipos que se ven por país en la página principal
+const EQUIPOS_VISIBLES = 5;
 
 export default function App() {
   const [teamsByCategory, setTeamsByCategory] = useState(initialData);
@@ -80,9 +87,9 @@ export default function App() {
   };
 
   // ===== Solicitar acceso =====
-  const solicitarAcceso = (ruta) => {
+  const solicitarAcceso = (ruta, state) => {
     if (sesionIniciada) {
-      navigate(ruta);
+      navigate(ruta, { state });
       return;
     }
 
@@ -240,7 +247,9 @@ export default function App() {
     <div
       className="app"
       style={{
-        backgroundImage: `url(${fondo})`,
+        // El CSS elige la imagen: la versión recortada en móvil, la completa en el resto
+        "--fondo": `url(${fondo})`,
+        "--fondo-movil": `url(${fondoMovil})`,
         backgroundSize: "cover",
         backgroundPosition: "center",
         backgroundRepeat: "no-repeat",
@@ -261,6 +270,7 @@ export default function App() {
       />
 
       {/* ===== Rutas ===== */}
+      <Suspense fallback={null}>
       <Routes>
 
         {/* Página principal */}
@@ -294,11 +304,25 @@ export default function App() {
                       category={cat}
                       teams={equiposFiltrados}
                       onRequireLogin={solicitarAcceso}
+                      // Al buscar se muestran todos los resultados
+                      limite={busqueda.trim() ? undefined : EQUIPOS_VISIBLES}
+                      onVerTodos={() => navigate(`/liga/${cat.slug}`)}
                     />
                   );
                 })}
               </main>
             </>
+          }
+        />
+
+        {/* Todos los equipos de un país */}
+        <Route
+          path="/liga/:slug"
+          element={
+            <LigaDetalle
+              teamsByCategory={teamsByCategory}
+              onRequireLogin={solicitarAcceso}
+            />
           }
         />
 
@@ -347,6 +371,7 @@ export default function App() {
         />
 
       </Routes>
+      </Suspense>
 
       {/* ===== Notificación flotante ===== */}
       {mensaje && (

@@ -1,12 +1,19 @@
 import React from "react";
 import TeamItem from "./TeamItem";
 
+// limite: cuántos equipos mostrar (sin límite si no se pasa)
+// onVerTodos: se llama al pulsar "Ver todos" cuando hay más equipos que el límite
 export default function CategoryCard({
   category,
   teams,
-  onRequireLogin
+  onRequireLogin,
+  limite,
+  onVerTodos
 }) {
-    return (
+  const visibles = limite ? teams.slice(0, limite) : teams;
+  const hayMas = Boolean(limite) && teams.length > limite;
+
+  return (
     <div className="category-card">
       {/* ===== Portada con la bandera ===== */}
       <div className="category-banner">
@@ -31,14 +38,21 @@ export default function CategoryCard({
         {teams.length === 0 && (
           <li className="empty-msg">No hay equipos registrados</li>
         )}
-        {teams.map((team) => (
-<TeamItem
-  key={team.id}
-  team={team}
-  onRequireLogin={onRequireLogin}
-/>
+        {visibles.map((team) => (
+          <TeamItem
+            key={team.id}
+            team={team}
+            onRequireLogin={onRequireLogin}
+          />
         ))}
       </ul>
+
+      {/* ===== Enlace a la página con todos los equipos del país ===== */}
+      {hayMas && (
+        <button type="button" className="ver-todos" onClick={onVerTodos}>
+          Ver los {teams.length} equipos de {category.label} →
+        </button>
+      )}
     </div>
   );
 }
